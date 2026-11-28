@@ -106,9 +106,16 @@ CartesianTrajectory FrenetTrajectoryPlanner::planByWaypoint(
   planned_frenet_trajectory.push_back(robot_frenet_state);
 
   std::string current_behavior = "keep_velocity";
+  // if (shouldMergeAndStop(robot_frenet_state, info.arclength,
+  //     frenet_trajectory_planner_config_.max_time_interval))
+  // {
+  //   current_behavior = "merge_and_stop";
+  // }
   size_t remaining_state_number_ = frenet_trajectory_planner_config_.max_state_in_trajectory;
   while (remaining_state_number_ > 0) {
     // TODO(CihatAltiparmak) : eliminate some trajectories in frenet level
+    // frenet_trajectory_planner_config_.min_lateral_distance = robot_frenet_state[3] - 0.1;
+    // frenet_trajectory_planner_config_.max_lateral_distance = robot_frenet_state[3] + 0.1;
     std::vector<FrenetTrajectory> all_frenet_trajectories;
     if (current_behavior == "keep_velocity") {
       frenet_trajectory_generator_.setStrategy(
@@ -140,18 +147,22 @@ CartesianTrajectory FrenetTrajectoryPlanner::planByWaypoint(
 
     for (size_t i = 1; i < best_frenet_trajectory.size(); ++i) {
       const auto & f_state = best_frenet_trajectory[i];
-      planned_frenet_trajectory.push_back(f_state);
-      if (shouldMergeAndStop(f_state, info.arclength,
-          frenet_trajectory_planner_config_.max_time_interval))
-      {
-        current_behavior = "merge_and_stop";
+      if (f_state[0] > info.arclength) {
         break;
       }
+      planned_frenet_trajectory.push_back(f_state);
+      // if (shouldMergeAndStop(f_state, info.arclength,
+      //     frenet_trajectory_planner_config_.max_time_interval))
+      // {
+      //   current_behavior = "merge_and_stop";
+      //   break;
+      // }
     }
 
     remaining_state_number_ = frenet_trajectory_planner_config_.max_state_in_trajectory -
       planned_frenet_trajectory.size();
     robot_frenet_state = planned_frenet_trajectory.back();
+    break;
   }
 
   auto planned_cartesian_trajectory =
@@ -170,7 +181,7 @@ bool FrenetTrajectoryPlanner::shouldMergeAndStop(
   auto longtitutal_distance_planner = QuarticTrajectoryPlanner();
   if (!longtitutal_distance_planner.setCoefficientsOrReturnFalse(
       f_state[0], f_state[1], f_state[2],
-      0.0, 0.0,
+      0.5, 0.0,
       0, time_interval))
   {
     return false;

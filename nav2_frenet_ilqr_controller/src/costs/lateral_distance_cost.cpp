@@ -49,8 +49,13 @@ double LateralDistanceCost::cost(
 {
   double trajectory_cost = 0;
 
-  for (auto frenet_state : frenet_trajectory) {
-    trajectory_cost += std::abs(frenet_state[3]);
+  // if (!frenet_trajectory.empty()) {
+  //   auto fstate_last = frenet_trajectory.back();
+  //   trajectory_cost = std::abs(fstate_last[3]);
+  // }
+
+  for (auto fstate : frenet_trajectory) {
+    trajectory_cost += fstate[3] * fstate[3] + 0.2 * fstate[5] * fstate[5];
   }
 
   return K_lateral_distance_ * trajectory_cost;

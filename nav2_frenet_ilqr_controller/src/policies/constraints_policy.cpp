@@ -53,10 +53,10 @@ void ConstraintsPolicy::initialize(
 }
 
 bool ConstraintsPolicy::checkIfFeasible(
-  const FrenetTrajectory & /*frenet_trajectory*/,
-  const CartesianTrajectory & cartesian_trajectory)
+  [[maybe_unused]] const FrenetTrajectory & frenet_trajectory,
+  [[maybe_unused]] const CartesianTrajectory & cartesian_trajectory)
 {
-  for (auto c_state : cartesian_trajectory) {
+  for (auto c_state : frenet_trajectory) {
     double speed = std::hypot(c_state[1], c_state[4]);
     if (speed > max_speed_) {
       return false;

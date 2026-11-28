@@ -70,11 +70,23 @@ double LongtitutalVelocityCost::cost(
 {
   double trajectory_cost = 0;
 
-  for (auto frenet_state : frenet_trajectory) {
-    if (info_.arclength - frenet_state[0] < distance_to_approach_) {
-      trajectory_cost += std::abs(frenet_state[1] - desired_velocity_to_approach_);
+  double vel_optimum = desired_velocity_;
+  if (!frenet_trajectory.empty()) {
+    auto fstate_last = frenet_trajectory.back();
+    if (info_.arclength - fstate_last[0] < distance_to_approach_) {
+      vel_optimum = desired_velocity_to_approach_;
     } else {
-      trajectory_cost += std::abs(frenet_state[1] - desired_velocity_);
+      vel_optimum = desired_velocity_;
+    }
+  }
+
+  for (size_t i = 0; i < frenet_trajectory.size(); ++i) {
+    const auto & fstate = frenet_trajectory[i];
+    trajectory_cost += (fstate[1] - vel_optimum) * (fstate[1] - vel_optimum);
+    
+    if (i >= 1) {
+      double jerk = (frenet_trajectory[i][2] - frenet_trajectory[i - 1][2]) / 0.05;
+      trajectory_cost += 0.1 * jerk;
     }
   }
 

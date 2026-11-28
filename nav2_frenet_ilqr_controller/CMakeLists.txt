@@ -65,7 +65,8 @@ add_library(nav2_frenet_ilqr_controller_costs SHARED
   src/costs/lateral_distance_cost.cpp
   src/costs/longtitutal_velocity_cost.cpp
   src/costs/obstacle_cost.cpp
-  src/costs/latlon_balance_cost.cpp)
+  src/costs/latlon_balance_cost.cpp
+  src/costs/time_cost.cpp)
 
 ament_target_dependencies(nav2_frenet_ilqr_controller_costs
   rclcpp

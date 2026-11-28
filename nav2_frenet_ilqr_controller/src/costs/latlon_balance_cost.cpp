@@ -44,15 +44,25 @@ void LatLonBalanceCost::initialize(
 }
 
 double LatLonBalanceCost::cost(
-  const FrenetTrajectory & frenet_trajectory,
-  const CartesianTrajectory & /*cartesian_trajectory*/)
+  [[maybe_unused]] const FrenetTrajectory & frenet_trajectory,
+  [[maybe_unused]] const CartesianTrajectory & cartesian_trajectory)
 {
   double trajectory_cost = 0;
-  for (auto frenet_state : frenet_trajectory) {
-    trajectory_cost += std::abs(frenet_state[1] * frenet_state[4]);
+  // double max_curvature = 0.0;
+  // for (auto cstate : frenet_trajectory) {
+  //   double numerator = std::abs(cstate[1]*cstate[5] - cstate[4]*cstate[2]);
+  //   [[maybe_unused]] double a1 = std::hypot(cstate[1], cstate[4]);
+  //   double denominator = a1 * a1 * a1;
+  //   double curvature = numerator / denominator;
+  //   max_curvature = std::max(max_curvature, curvature + std::abs(cstate[3]));
+  // }
+  // trajectory_cost = max_curvature;
+
+  for (auto fstate : frenet_trajectory) {
+    trajectory_cost += fstate[2] * fstate[2] + fstate[5] * fstate[5];
   }
 
-  return K_latlon_balance_ * trajectory_cost;
+  return K_latlon_balance_ * trajectory_cost; // 3.5
 }
 
 }  // namespace costs
