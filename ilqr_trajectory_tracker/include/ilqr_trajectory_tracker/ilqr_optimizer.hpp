@@ -66,7 +66,7 @@ public:
     MatrixXd P_tilda = MatrixXd::Identity(StateDim + 1, StateDim + 1);
     P_tilda.topLeftCorner(StateDim, StateDim) = Q;
 
-    VectorXd p_tilda = Q(0, 0) * VectorXd::Ones(StateDim + 1);
+    VectorXd p_tilda = VectorXd::Zero(StateDim + 1);
 
     std::vector<std::tuple<MatrixXd, VectorXd>> K_gain(x_feasible.size() - 1,
       std::make_pair(MatrixXd::Zero(InputDim, StateDim + 1), VectorXd::Zero(StateDim + 1)));
