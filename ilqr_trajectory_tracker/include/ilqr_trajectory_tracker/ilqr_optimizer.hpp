@@ -69,7 +69,7 @@ public:
     VectorXd p_tilda = VectorXd::Zero(StateDim + 1);
 
     std::vector<std::tuple<MatrixXd, VectorXd>> K_gain(x_feasible.size() - 1,
-      std::make_pair(MatrixXd::Zero(InputDim, StateDim + 1), VectorXd::Zero(StateDim + 1)));
+      std::make_pair(MatrixXd::Zero(InputDim, StateDim + 1), VectorXd::Zero(InputDim)));
 
     // assert trajectory_size > 1
     for (size_t i = x_feasible.size() - 1; i > 0; --i) {
@@ -137,11 +137,11 @@ public:
       VectorXd z_error(StateDim + 1);
       z_error << x_error, 1.0;
 
-      auto [K, k] = K_gains[i];
-      #pragma GCC diagnostic push
-      #pragma GCC diagnostic ignored "-Wnull-dereference"
+      Matrix<double, InputDim, StateDim + 1> K;
+      Vector<double, InputDim> k;
+      std::tie(K, k) = K_gains[i];
+
       u_applied[i] = u_feasible[i] + K * z_error + k;
-      #pragma GCC diagnostic pop
       u_applied[i] = robot_model_->applyLimits(u_applied[i]);
       x_tracked[i + 1] = robot_model_->applySystemDynamics(x_tracked[i], u_applied[i], dt);
     }
