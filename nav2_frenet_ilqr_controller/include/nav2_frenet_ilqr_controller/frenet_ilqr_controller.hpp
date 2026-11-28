@@ -110,11 +110,15 @@ public:
     const geometry_msgs::msg::Twist & velocity,
     nav2_core::GoalChecker * /*goal_checker*/) override;
 
+<<<<<<< HEAD
   Vector3d findOptimalInputForTrajectory(
     const frenet_trajectory_planner::CartesianState & c_state_robot,
     const frenet_trajectory_planner::CartesianTrajectory & robot_cartesian_trajectory);
 
   bool cancel();
+=======
+  bool cancel() override;
+>>>>>>> 3d7e100 (Change value cost function(cost-to-go function) presentation for user defined additional costs and add curvature cost for iLQR (#102))
 
   /**
    * @brief nav2_core setPlan - Sets the global plan
@@ -150,6 +154,7 @@ protected:
   TrajectoryVisualizer trajectory_visualizer_;
   std::unique_ptr<nav2_frenet_ilqr_controller::ParameterHandler> parameter_handler_;
   frenet_trajectory_planner::FrenetTrajectoryPlanner frenet_trajectory_planner_;
+  std::unique_ptr<trajectory_handlers::TrajectoryHandler> trajectory_handler_;
   Parameters * params_;
 };
 
