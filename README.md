@@ -4,7 +4,7 @@
 > When in doubt, flat out.
 > ~ Colin McRae
 
-[Screencast from 09-21-2025 10:10:19 PM.webm](https://gist.github.com/user-attachments/assets/3724fa44-ab6b-4c8b-8fb6-a4a16812625e)
+[Screencast from 11-29-2026 08:39:57 PM.webm](https://gist.github.com/user-attachments/assets/be274aa7-28b1-48f1-afa8-ba395e022bc9)
 
 # Overview
 
@@ -71,9 +71,9 @@ docker exec -it frenet_ilqr_controller_demo bash
 
 | Parameter                  | Type   | Definition                                                                              |
 | ---------------------      | -------| --------------------------------------------------------------------------------------- |
-| min_lateral_distance       | double | Default: -0.5. Minimum lateral distance along interpolated curve. |
-| max_lateral_distance       | double | Default: +0.5. Maximum lateral distance along interpolated curve. |
-| step_lateral_distance      | double | Default: +0.05.  Increasing rate for producing lateral distance trajectories in Frenet Frame |
+| min_lateral_distance       | double | Default: -0.1. Minimum lateral distance along interpolated curve. |
+| max_lateral_distance       | double | Default: +0.1. Maximum lateral distance along interpolated curve. |
+| step_lateral_distance      | double | Default: +0.01.  Increasing rate for producing lateral distance trajectories in Frenet Frame |
 | min_longitital_velocity    | double | Default:  0.0. Minimum longitutal velocity along interpolated curve. |
 | max_longitital_velocity    | double | Default: +0.5. Maximum longitutal velocity along interpolated curve. |
 | step_longtitutal_velocity  | double | Default: +0.05.  Increasing rate for producing longtitutal velocity trajectories in Frenet Frame |
@@ -92,6 +92,7 @@ docker exec -it frenet_ilqr_controller_demo bash
 | alpha                      | double       | Default: 1.0. Line search relavant parameter |
 | input_limits_min           | double array | Default: [-2.5, -1.0]. Minimum values the input vectors should be during optimization. The default parameters are set for a differential drive robot, which means a robot's minimum linear acceleration will be -2.5 and its angular velocity will be -1.0|
 | input_limits_max           | double array | Default: [2.5, 1.5]. Maximum values the input vectors should be during optimization. The default parameters are set for a differential drive robot, which means a robot's maximum linear acceleration will be +2.5 and its maximum angular velocity will be +1.0|
+| additional_cost_terms.curvature_term | double | Default: 0.0. The coefficient of the additional cost to punish trajectory solutions with nonfeasible curvature. The curvature cost is presented in the cost function by (angular_velocity / linear_velocity)^2. Implemented only for differential drive robots for now. |
 
 #### Lateral Distance Cost Checker
 | Parameter                  | Type   | Definition |
@@ -136,9 +137,9 @@ controller_server:
       visualize_candidate_trajectories: false
       vehicle_type: "diff_drive_robot"
       frenet_trajectory_planner:
-        min_lateral_distance: -0.5
-        max_lateral_distance: 0.5
-        step_lateral_distance: 0.05
+        min_lateral_distance: -0.1
+        max_lateral_distance: 0.1
+        step_lateral_distance: 0.01
         min_longtitutal_velocity: 0.0
         max_longtitutal_velocity: 0.5
         step_longtitutal_velocity: 0.05
@@ -153,6 +154,8 @@ controller_server:
         alpha: 1.0
         input_limits_min: [-2.5, -1.0]
         input_limits_max: [2.5, 1.0]
+        additional_cost_terms:
+          curvature_term: 0.0
       cost_checker_plugins: ["LateralDistanceCostChecker", "LongtitutalVelocityCostChecker", "LatLonBalanceCostChecker"]
       LateralDistanceCostChecker:
         plugin: "nav2_frenet_ilqr_controller::costs::LateralDistanceCost"
