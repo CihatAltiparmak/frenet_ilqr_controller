@@ -73,7 +73,7 @@ void FrenetILQRController::configure(
     trajectory_handler_ =
       std::make_unique<trajectory_handlers::OmniDriveTrajectoryHandler>(*params_);
   } else {
-    throw nav2_core::NoValidControl(std::string(
+    throw std::runtime_error(std::string(
         "Unknown model is selected. Cannot processing! vehicle_type = ") + params_->vehicle_type);
   }
 
@@ -206,27 +206,6 @@ nav_msgs::msg::Path FrenetILQRController::truncateGlobalPlanWithLookAheadDist(
   return truncated_path;
 }
 
-<<<<<<< HEAD
-Vector3d FrenetILQRController::findOptimalInputForTrajectory(
-  const frenet_trajectory_planner::CartesianState & c_state_robot,
-  const frenet_trajectory_planner::CartesianTrajectory & robot_cartesian_trajectory)
-{
-  if (params_->vehicle_type == "diff_drive_robot") {
-    auto trajectory_handler =
-      std::make_unique<trajectory_handlers::DiffDriveTrajectoryHandler>(*params_);
-    return trajectory_handler->processTrajectory(c_state_robot, robot_cartesian_trajectory);
-  } else if (params_->vehicle_type == "omni_drive_robot") {
-    auto trajectory_handler =
-      std::make_unique<trajectory_handlers::OmniDriveTrajectoryHandler>(*params_);
-    return trajectory_handler->processTrajectory(c_state_robot, robot_cartesian_trajectory);
-  } else {
-    throw std::runtime_error(std::string(
-        "Unknown model is selected. Cannot processing! vehicle_type = ") + params_->vehicle_type);
-  }
-}
-
-=======
->>>>>>> 3d7e100 (Change value cost function(cost-to-go function) presentation for user defined additional costs and add curvature cost for iLQR (#102))
 geometry_msgs::msg::TwistStamped FrenetILQRController::computeVelocityCommands(
   const geometry_msgs::msg::PoseStamped & pose,
   const geometry_msgs::msg::Twist & speed,

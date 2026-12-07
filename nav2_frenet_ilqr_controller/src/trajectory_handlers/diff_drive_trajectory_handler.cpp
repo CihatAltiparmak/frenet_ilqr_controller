@@ -20,6 +20,9 @@
 #include "ilqr_trajectory_tracker/models/diff_robot_model.hpp"
 #include "ilqr_trajectory_tracker/ilqr_optimizer.hpp"
 
+using nav2_util::declare_parameter_if_not_declared;
+using rcl_interfaces::msg::ParameterType;
+
 namespace nav2_frenet_ilqr_controller
 {
 namespace trajectory_handlers
@@ -30,7 +33,7 @@ using frenet_trajectory_planner::CartesianTrajectory;
 using ilqr_trajectory_tracker::DiffDriveRobotModel;
 
 DiffDriveTrajectoryHandler::DiffDriveTrajectoryHandler(
-  const nav2::LifecycleNode::WeakPtr & parent,
+  const rclcpp_lifecycle::LifecycleNode::WeakPtr & parent,
   const std::string & plugin_name,
   const Parameters & params)
 : TrajectoryHandler(params)

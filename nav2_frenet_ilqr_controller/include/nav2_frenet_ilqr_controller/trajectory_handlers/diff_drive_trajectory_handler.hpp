@@ -19,7 +19,7 @@
 
 #include <string>
 #include "nav2_frenet_ilqr_controller/trajectory_handlers/trajectory_handler.hpp"
-#include "nav2_ros_common/node_utils.hpp"
+#include "nav2_util/node_utils.hpp"
 
 #include "ilqr_trajectory_tracker/models/diff_robot_model.hpp"
 #include "ilqr_trajectory_tracker/ilqr_optimizer.hpp"
@@ -37,7 +37,7 @@ class DiffDriveTrajectoryHandler : public TrajectoryHandler
 {
 public:
   explicit DiffDriveTrajectoryHandler(
-    const nav2::LifecycleNode::WeakPtr & parent,
+    const rclcpp_lifecycle::LifecycleNode::WeakPtr & parent,
     const std::string & plugin_name,
     const Parameters & params);
   Vector3d processTrajectory(
