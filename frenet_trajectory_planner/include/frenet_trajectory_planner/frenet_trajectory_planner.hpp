@@ -102,56 +102,42 @@ CartesianTrajectory FrenetTrajectoryPlanner::planByWaypoint(
   FrenetState robot_frenet_state =
     frenet_frame_converter->convertCartesian2FrenetForSegment(robot_cartesian_state, 0);
 
-  FrenetTrajectory planned_frenet_trajectory;
-  planned_frenet_trajectory.push_back(robot_frenet_state);
-
   std::string current_behavior = "keep_velocity";
-  size_t remaining_state_number_ = frenet_trajectory_planner_config_.max_state_in_trajectory;
-  while (remaining_state_number_ > 0) {
-    // TODO(CihatAltiparmak) : eliminate some trajectories in frenet level
-    std::vector<FrenetTrajectory> all_frenet_trajectories;
-    if (current_behavior == "keep_velocity") {
-      frenet_trajectory_generator_.setStrategy(
-        std::make_unique<strategies::KeepVelocityStrategy>(
-          frenet_trajectory_planner_config_));
-      all_frenet_trajectories =
-        frenet_trajectory_generator_.getAllPossibleFrenetTrajectories(
-        robot_frenet_state, remaining_state_number_);
-    } else {
-      frenet_trajectory_generator_.setStrategy(
-        std::make_unique<strategies::MergeAndStopStrategy>(
-          frenet_trajectory_planner_config_, info.arclength));
-      all_frenet_trajectories =
-        frenet_trajectory_generator_.getAllPossibleFrenetTrajectories(
-        robot_frenet_state, remaining_state_number_);
-    }
+  if (shouldMergeAndStop(robot_frenet_state, info.arclength,
+      frenet_trajectory_planner_config_.max_time_interval))
+  {
+    current_behavior = "merge_and_stop";
+  }
 
-    auto best_frenet_trajectory_optional =
-      frenet_trajectory_selector_.selectBestFrenetTrajectory(
-      all_frenet_trajectories, info, debug_info);
+  // TODO(CihatAltiparmak) : eliminate some trajectories in frenet level
+  std::vector<FrenetTrajectory> all_frenet_trajectories;
+  if (current_behavior == "keep_velocity") {
+    frenet_trajectory_generator_.setStrategy(
+      std::make_unique<strategies::KeepVelocityStrategy>(
+        frenet_trajectory_planner_config_));
+    all_frenet_trajectories =
+      frenet_trajectory_generator_.getAllPossibleFrenetTrajectories(
+      robot_frenet_state, frenet_trajectory_planner_config_.max_state_in_trajectory);
+  } else {
+    frenet_trajectory_generator_.setStrategy(
+      std::make_unique<strategies::MergeAndStopStrategy>(
+        frenet_trajectory_planner_config_, info.arclength));
+    all_frenet_trajectories =
+      frenet_trajectory_generator_.getAllPossibleFrenetTrajectories(
+      robot_frenet_state, frenet_trajectory_planner_config_.max_state_in_trajectory);
+  }
 
-    if (!best_frenet_trajectory_optional.has_value()) {
-      break;
-    }
-    auto best_frenet_trajectory = best_frenet_trajectory_optional.value();
-    if (best_frenet_trajectory.size() <= 1) {
-      break;
-    }
+  auto planned_frenet_trajectory_opt =
+    frenet_trajectory_selector_.selectBestFrenetTrajectory(
+    all_frenet_trajectories, info, debug_info);
 
-    for (size_t i = 1; i < best_frenet_trajectory.size(); ++i) {
-      const auto & f_state = best_frenet_trajectory[i];
-      planned_frenet_trajectory.push_back(f_state);
-      if (shouldMergeAndStop(f_state, info.arclength,
-          frenet_trajectory_planner_config_.max_time_interval))
-      {
-        current_behavior = "merge_and_stop";
-        break;
-      }
-    }
-
-    remaining_state_number_ = frenet_trajectory_planner_config_.max_state_in_trajectory -
-      planned_frenet_trajectory.size();
-    robot_frenet_state = planned_frenet_trajectory.back();
+  if (!planned_frenet_trajectory_opt.has_value()) {
+    return {};
+  }
+  FrenetTrajectory planned_frenet_trajectory =
+    planned_frenet_trajectory_opt.value();
+  if (planned_frenet_trajectory.size() <= 1) {
+    return {};
   }
 
   auto planned_cartesian_trajectory =
