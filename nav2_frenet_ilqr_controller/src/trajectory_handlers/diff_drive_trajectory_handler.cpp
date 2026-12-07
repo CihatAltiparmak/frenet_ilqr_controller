@@ -20,6 +20,9 @@
 #include "ilqr_trajectory_tracker/models/diff_robot_model.hpp"
 #include "ilqr_trajectory_tracker/ilqr_optimizer.hpp"
 
+using nav2_util::declare_parameter_if_not_declared;
+using rcl_interfaces::msg::ParameterType;
+
 namespace nav2_frenet_ilqr_controller
 {
 namespace trajectory_handlers
@@ -29,9 +32,21 @@ using frenet_trajectory_planner::CartesianState;
 using frenet_trajectory_planner::CartesianTrajectory;
 using ilqr_trajectory_tracker::DiffDriveRobotModel;
 
-DiffDriveTrajectoryHandler::DiffDriveTrajectoryHandler(const Parameters & params)
+DiffDriveTrajectoryHandler::DiffDriveTrajectoryHandler(
+  const rclcpp_lifecycle::LifecycleNode::WeakPtr & parent,
+  const std::string & plugin_name,
+  const Parameters & params)
 : TrajectoryHandler(params)
-{}
+{
+  auto node = parent.lock();
+  declare_parameter_if_not_declared(
+    node, plugin_name + ".ilqr_trajectory_tracker.additional_cost_terms.curvature_term",
+        rclcpp::ParameterValue(0.0));
+
+  node->get_parameter(
+    plugin_name + ".ilqr_trajectory_tracker.additional_cost_terms.curvature_term",
+    curvature_term_);
+}
 
 Vector3d DiffDriveTrajectoryHandler::processTrajectory(
   const CartesianState & c_state_robot,
@@ -41,7 +56,7 @@ Vector3d DiffDriveTrajectoryHandler::processTrajectory(
     throw std::runtime_error("There is no trajectory to be tracked!");
   }
 
-  ilqr_trajectory_tracker::NewtonOptimizer<DiffDriveRobotModel> newton_optimizer;
+  ilqr_trajectory_tracker::NewtonOptimizer<DiffDriveRobotModel> newton_optimizer(curvature_term_);
 
   auto x_robot = DiffDriveRobotModel::fromFrenetCartesianState(c_state_robot);
   auto X_feasible = newton_optimizer.fromFrenetCartesianTrajectory(c_trajectory_robot);

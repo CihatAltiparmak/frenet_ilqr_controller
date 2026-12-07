@@ -92,6 +92,7 @@ docker exec -it frenet_ilqr_controller_demo bash
 | alpha                      | double       | Default: 1.0. Line search relavant parameter |
 | input_limits_min           | double array | Default: [-2.5, -1.0]. Minimum values the input vectors should be during optimization. The default parameters are set for a differential drive robot, which means a robot's minimum linear acceleration will be -2.5 and its angular velocity will be -1.0|
 | input_limits_max           | double array | Default: [2.5, 1.5]. Maximum values the input vectors should be during optimization. The default parameters are set for a differential drive robot, which means a robot's maximum linear acceleration will be +2.5 and its maximum angular velocity will be +1.0|
+| additional_cost_terms.curvature_term | double | Default: 0.0. The coefficient of the additional cost to punish trajectory solutions with nonfeasible curvature. The curvature cost is presented in the cost function by (angular_velocity / linear_velocity)^2. Implemented only for differential drive robots for now. |
 
 #### Lateral Distance Cost Checker
 | Parameter                  | Type   | Definition |
@@ -153,6 +154,8 @@ controller_server:
         alpha: 1.0
         input_limits_min: [-2.5, -1.0]
         input_limits_max: [2.5, 1.0]
+        additional_cost_terms:
+          curvature_term: 0.0
       cost_checker_plugins: ["LateralDistanceCostChecker", "LongtitutalVelocityCostChecker", "LatLonBalanceCostChecker"]
       LateralDistanceCostChecker:
         plugin: "nav2_frenet_ilqr_controller::costs::LateralDistanceCost"
