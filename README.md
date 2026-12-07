@@ -61,9 +61,9 @@ docker run -it --gpus=all -e NVIDIA_DRIVER_CAPABILITIES=all --runtime=nvidia --r
 
 | Parameter                  | Type   | Definition                                                                              |
 | ---------------------      | -------| --------------------------------------------------------------------------------------- |
-| min_lateral_distance       | double | Default: -0.5. Minimum lateral distance along interpolated curve. |
-| max_lateral_distance       | double | Default: +0.5. Maximum lateral distance along interpolated curve. |
-| step_lateral_distance      | double | Default: +0.05.  Increasing rate for producing lateral distance trajectories in Frenet Frame |
+| min_lateral_distance       | double | Default: -0.1. Minimum lateral distance along interpolated curve. |
+| max_lateral_distance       | double | Default: +0.1. Maximum lateral distance along interpolated curve. |
+| step_lateral_distance      | double | Default: +0.01.  Increasing rate for producing lateral distance trajectories in Frenet Frame |
 | min_longitital_velocity    | double | Default:  0.0. Minimum longitutal velocity along interpolated curve. |
 | max_longitital_velocity    | double | Default: +0.5. Maximum longitutal velocity along interpolated curve. |
 | step_longtitutal_velocity  | double | Default: +0.05.  Increasing rate for producing longtitutal velocity trajectories in Frenet Frame |
@@ -127,9 +127,9 @@ controller_server:
       visualize_candidate_trajectories: false
       vehicle_type: "diff_drive_robot"
       frenet_trajectory_planner:
-        min_lateral_distance: -0.5
-        max_lateral_distance: 0.5
-        step_lateral_distance: 0.05
+        min_lateral_distance: -0.1
+        max_lateral_distance: 0.1
+        step_lateral_distance: 0.01
         min_longtitutal_velocity: 0.0
         max_longtitutal_velocity: 0.5
         step_longtitutal_velocity: 0.05
