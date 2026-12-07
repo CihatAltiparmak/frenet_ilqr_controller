@@ -50,6 +50,12 @@ void TrajectoryVisualizer::on_cleanup()
 void TrajectoryVisualizer::visualize(
   const std::shared_ptr<frenet_trajectory_planner::DebugInfo> debug_info)
 {
+  double max_traj_cost = 0.0;
+  for (size_t i = 0; i < debug_info->cartesian_trajectories.size(); ++i) {
+    const auto & [cand_traj, cand_cost] = debug_info->cartesian_trajectories[i];
+    max_traj_cost = std::max(max_traj_cost, cand_cost);
+  }
+
   auto marker_list = visualization_msgs::msg::MarkerArray();
 
   for (size_t i = 0; i < debug_info->cartesian_trajectories.size(); ++i) {
@@ -63,10 +69,10 @@ void TrajectoryVisualizer::visualize(
     marker.type = visualization_msgs::msg::Marker::LINE_STRIP;
     marker.action = visualization_msgs::msg::Marker::ADD;
     marker.pose.orientation.w = 1.0;
-    marker.scale.x = 0.01;  // line width
+    marker.scale.x = 0.001;  // line width
     marker.color = (cand_cost == -1.0) ?
       createColor(1.0f, 0.0f, 1.0f, 0.6f) :  // magenta for collisions
-      createColor(1.0f, 1.0f, 0.0f, 10.0 / std::exp(cand_cost));
+      createColor(1.0f, 1.0f, 0.0f, (1 - std::exp(cand_cost - max_traj_cost)));
 
     marker.points.reserve(cand_traj.size());
     for (const auto & cstate : cand_traj) {
