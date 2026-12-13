@@ -178,21 +178,25 @@ void FrenetILQRController::addCostsFromPlugins()
 }
 
 nav_msgs::msg::Path FrenetILQRController::truncateGlobalPlanWithLookAheadDist(
-  const geometry_msgs::msg::PoseStamped & pose_stamped,
-  const nav_msgs::msg::Path & path,
-  const double lookahead_distance)
+  [[maybe_unused]] const geometry_msgs::msg::PoseStamped & pose_stamped,
+  [[maybe_unused]] const nav_msgs::msg::Path & path,
+  [[maybe_unused]] const double lookahead_distance)
 {
   // TODO(CihatAltiparmak) : find better algorithm to handle this
   size_t lookahead_index = 0;
+  double closest_dist = std::numeric_limits<double>::infinity();
   for (size_t index = 0; index < path.poses.size(); ++index) {
-    if (euclidean_distance(
+    double dist = euclidean_distance(
         path.poses[index].pose.position,
-        pose_stamped.pose.position) < lookahead_distance)
+        pose_stamped.pose.position);
+    if (dist < closest_dist)
     {
       lookahead_index = index;
+      closest_dist = dist;
     }
   }
 
+  lookahead_index = 2;
   nav_msgs::msg::Path truncated_path;
   truncated_path.header = path.header;
   for (auto index = lookahead_index; index < path.poses.size(); ++index) {
@@ -221,12 +225,20 @@ geometry_msgs::msg::TwistStamped FrenetILQRController::computeVelocityCommands(
   std::vector<frenet_trajectory_planner::CartesianPoint> waypoint_list;
   frenet_trajectory_planner::CartesianPoint c_robot_point;
   c_robot_point << robot_pose.pose.position.x, robot_pose.pose.position.y;
-  waypoint_list.push_back(c_robot_point);
+  // waypoint_list.push_back(c_robot_point);
 
   for (const auto & pose_stamped : clipped_plan.poses) {
     frenet_trajectory_planner::CartesianPoint point;
     point << pose_stamped.pose.position.x, pose_stamped.pose.position.y;
     waypoint_list.push_back(point);
+  }
+
+  if (waypoint_list.size() == 1) {
+    waypoint_list.insert(waypoint_list.begin(), c_robot_point);
+  }
+
+  if (waypoint_list.size() <= 1) {
+    throw std::runtime_error("There is no waypoint!");
   }
 
   frenet_trajectory_planner::CartesianState c_state_robot =

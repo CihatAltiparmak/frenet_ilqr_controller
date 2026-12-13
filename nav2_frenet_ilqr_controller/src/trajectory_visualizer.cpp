@@ -16,6 +16,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #include "nav2_frenet_ilqr_controller/trajectory_visualizer.hpp"
+#include <iostream>
 
 namespace nav2_frenet_ilqr_controller
 {
@@ -50,11 +51,15 @@ void TrajectoryVisualizer::on_cleanup()
 void TrajectoryVisualizer::visualize(
   const std::shared_ptr<frenet_trajectory_planner::DebugInfo> debug_info)
 {
+  std::cout << "TrajectoryVisualizer::visualize : start" << std::endl;
   double max_traj_cost = 0.0;
   for (size_t i = 0; i < debug_info->cartesian_trajectories.size(); ++i) {
     const auto & [cand_traj, cand_cost] = debug_info->cartesian_trajectories[i];
     max_traj_cost = std::max(max_traj_cost, cand_cost);
+    std::cout << "traj_cost = " << cand_cost << std::endl;
   }
+  std::cout << "max_traj_cost = " << max_traj_cost << std::endl;
+  std::cout << "TrajectoryVisualizer::visualize : end" << std::endl;
 
   auto marker_list = visualization_msgs::msg::MarkerArray();
 
@@ -72,7 +77,7 @@ void TrajectoryVisualizer::visualize(
     marker.scale.x = 0.001;  // line width
     marker.color = (cand_cost == -1.0) ?
       createColor(1.0f, 0.0f, 1.0f, 0.6f) :  // magenta for collisions
-      createColor(1.0f, 1.0f, 0.0f, (1 - std::exp(cand_cost - max_traj_cost)));
+      createColor((cand_cost/max_traj_cost), 1.0f, 0.0f, (1 - (cand_cost / max_traj_cost)));
 
     marker.points.reserve(cand_traj.size());
     for (const auto & cstate : cand_traj) {
