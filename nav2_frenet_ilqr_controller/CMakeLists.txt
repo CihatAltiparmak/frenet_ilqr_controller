@@ -70,7 +70,8 @@ add_library(nav2_frenet_ilqr_controller_costs SHARED
   src/costs/lateral_distance_cost.cpp
   src/costs/longtitutal_velocity_cost.cpp
   src/costs/obstacle_cost.cpp
-  src/costs/latlon_balance_cost.cpp)
+  src/costs/latlon_balance_cost.cpp
+  src/costs/curvature_cost.cpp)
 
 target_include_directories(nav2_frenet_ilqr_controller_costs
   PUBLIC

@@ -50,7 +50,7 @@ double LateralDistanceCost::cost(
   double trajectory_cost = 0;
 
   for (auto fstate : frenet_trajectory) {
-    trajectory_cost += fstate[3] * fstate[3] + 0.2 * fstate[5] * fstate[5];
+    trajectory_cost += fstate[3] * fstate[3]; //  + 0.2 * fstate[5] * fstate[5];
   }
 
   return K_lateral_distance_ * trajectory_cost;

@@ -82,7 +82,7 @@ double LongtitutalVelocityCost::cost(
 
   for (size_t i = 0; i < frenet_trajectory.size(); ++i) {
     const auto & fstate = frenet_trajectory[i];
-    trajectory_cost += (fstate[1] - vel_optimum) * (fstate[1] - vel_optimum) + 0.1 * fstate[2] * fstate[2];
+    trajectory_cost += (fstate[1] - vel_optimum) * (fstate[1] - vel_optimum); //  + 0.1 * fstate[2] * fstate[2];
     
     // if (i >= 1) {
     //   double jerk = (frenet_trajectory[i][2] - frenet_trajectory[i - 1][2]) / 0.05;
