@@ -86,7 +86,10 @@ double LongtitutalVelocityCost::cost(
     
     if (i >= 1) {
       double jerk = (frenet_trajectory[i][2] - frenet_trajectory[i - 1][2]) / 0.05;
-      trajectory_cost += 0.1 * jerk;
+      if (jerk < 0.5) {
+        jerk = 0.0;
+      }
+      trajectory_cost += 0.01 * jerk * jerk;
     }
   }
 
